@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: sample-backend
+
+server:
+  port: 8099
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /api-docs
