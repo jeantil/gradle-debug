@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.3.20"
+kotlin = "2.2.21"
 spring-boot = "3.5.5"
 springdoc = "2.8.9"
 jakarta-annotation = "2.1.1"
