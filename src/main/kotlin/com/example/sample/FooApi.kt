@@ -9,11 +9,9 @@ import org.springframework.web.bind.annotation.RequestMethod
 @RequestMapping("\${api.base-path:}")
 interface FooApi {
     @RequestMapping(
-            method = [RequestMethod.GET],
-            value = ["/sample/api/foo"],
-            produces = ["application/json"]
+        method = [RequestMethod.GET],
+        value = ["/sample/api/foo"],
+        produces = ["application/json"],
     )
-    fun operation(): ResponseEntity<String>{
-        return ResponseEntity.ok("foo")
-    }
+    fun operation(): ResponseEntity<String> = ResponseEntity.ok("foo")
 }

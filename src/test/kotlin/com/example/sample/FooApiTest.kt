@@ -10,7 +10,6 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 
 class FooApiTest {
-
     val controller = FooController()
     val mockMvc: MockMvc = MockMvcBuilders.standaloneSetup(controller).build()
 
@@ -18,15 +17,14 @@ class FooApiTest {
 
     @Nested
     inner class `GET foo` {
-
         @Test
         fun `should return 200 with hello message when responseCode is 200`() {
-            mockMvc.perform(
-                get(path)
-                    .param("responseCode", "200")
-                    .accept(MediaType.APPLICATION_JSON),
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    get(path)
+                        .param("responseCode", "200")
+                        .accept(MediaType.APPLICATION_JSON),
+                ).andExpect(status().isOk)
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
         }
     }
