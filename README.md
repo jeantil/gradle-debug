@@ -1,48 +1,23 @@
-# Build avoidance fails to rebuild annotation changes
+# Forcing a different version of kotlin for compilation doesn't work 
 
+This is a reproducer for a problem we encounter in a larger codebase. We are currently blocked on gradle 9.3.1 which 
+embbeds kotlin 2.2.21.
 
-Some changes in annotations on interfaces methods which have a concrete 
-implementation will not trigger a rebuild of implementing classes.
-In this repo you can trigger this effect and make the tests work when they
-should fail. 
+We tried following the recommendations from this blog article  https://blog.gradle.org/three-kotlin-versions-in-a-gradle-project#4-the-kotlin-language-version-for-your-build-logic 
+in order to be able to upgrade to kotlin 9.4. However doing so we encounter compilation errors consistent with a kotlin
+2.3 compilation instead of 2.2. 
 
-I recommend using a project local gradle home to ensure reproductibility and
-avoid polluting your global gradle home.
-Since this is build cache related, using a local gradle home makes it easy to
-reset the state of the build cache for this project only.
-  
+How to reproduce : revert the HEAD commit to use gradle 9.3.1 and kotlin 2.2 
+run 
+```shell
+./gradlew classes
+```
+the compilation should succeed
 
-1. run the tests once to populate the build cache
-   ```shell
-     ./gradlew -Dgradle.user.home=./gradle-home test --scan
-   ```  
-2. Edit `src/main/kotlin/com/example/sample/FooApi.kt` and change the
-   `RequestMapping` annotation path from `foo` to `fo0`
-   ```kotlin
-    @RequestMapping(
-            method = [RequestMethod.GET],
-    // -        value = ["/sample/api/foo"],
-            value = ["/sample/api/fo0"],
-            produces = ["application/json"]
-    )
-    ```
-3. run the tests again. They should fail but they won't.
+drop the revert commit to move back to gradle 9.4.1 and try compiling again, the compilation fails with 
+```shell
+> Task :compileKotlin FAILED
+e: file:///home/jean/malt/src/repository-test-example/src/main/kotlin/com/example/sample/FooController.kt:42:13 Return type mismatch: expected 'Author?', actual 'Unit'.
+```
 
-
-Inspecting the bytecode of the compiled classes shows that the annotation path 
-in `build/classes/kotlin/main/com/example/sample/FooController.class` is not
-changed and still references the old path.
-
-This can be worked around on the cli by using `--rerun-tasks`, but when 
-building and running tests using gradle in intellij we can't tell it to use 
-`--rerun-tasks`. As a result we are regularly forced to clear the whole build 
-cache to fix the issue.
-
-I am not 100% sure if the issue is with gradle, kotlin or the kotlin gradle 
-plugin.
-
-- Initial build scan example : https://scans.gradle.com/s/blzawq6rxnh4y
-- After change build scan example : https://scans.gradle.com/s/mabmzjtp7nchk
-
-We see the compileKotlin task runs but it only recompiles `FooApi.class` and 
-doesn't update `FooController.class` leaving an invalid FooController bytecode.  
+Please point out how to use gradle > 9.3.1 while preserving a kotlin 2.2 compatible compilation 
