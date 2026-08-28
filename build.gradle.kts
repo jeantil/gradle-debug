@@ -17,9 +17,12 @@ dependencies {
     testImplementation(libs.spring.boot.starter.test)
 }
 
-
 kotlin {
     jvmToolchain(21)
+    compilerOptions {
+        // https://blog.gradle.org/three-kotlin-versions-in-a-gradle-project#4-the-kotlin-language-version-for-your-build-logic
+        languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2
+    }
 }
 
 java {
